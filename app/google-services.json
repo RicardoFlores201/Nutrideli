@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "549386340868",
+    "firebase_url": "https://nutrideli-3c0a5-default-rtdb.firebaseio.com",
+    "project_id": "nutrideli-3c0a5",
+    "storage_bucket": "nutrideli-3c0a5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:549386340868:android:5c7faccd8fe1e3c041c351",
+        "android_client_info": {
+          "package_name": "com.ejercicio.proyectofinal"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "549386340868-r7qmpecr48lpuk8eip0evir0p2jutg77.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ejercicio.proyectofinal",
+            "certificate_hash": "ceafa6dbc3d61536418a52a384fd49d70c0fdddc"
+          }
+        },
+        {
+          "client_id": "549386340868-m6her07pp0ccor02kjbbsc7madpcp3l6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDAHC8f4jXFwYa6v8eSYuy5Ac0jHkUlH18"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "549386340868-m6her07pp0ccor02kjbbsc7madpcp3l6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
