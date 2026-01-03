@@ -69,7 +69,7 @@ fun LoginContent(
                     color = Color(0xFF21268A)
                 ) {
                     IconButton(
-                        onClick = {  navController.navigate("restaurant_signup") },
+                        onClick = {  navController.navigate("restaurant_login") },
                         modifier = Modifier.fillMaxSize()
                     ) {
                         Icon(
