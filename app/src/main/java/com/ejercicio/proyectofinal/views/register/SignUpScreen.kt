@@ -9,10 +9,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
-
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -77,15 +77,21 @@ fun SignUpScreen(
                     )
                 }
 
-                IconButton(
-                    onClick = { /* Ayuda */ },
-                    modifier = Modifier.size(40.dp)
+                Surface(
+                    modifier = Modifier.size(40.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color(0xFF21268A)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Person,
-                        contentDescription = "Ayuda",
-                        tint = Color.White
-                    )
+                    IconButton(
+                        onClick = {  navController.navigate("restaurant_signup") },
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.AccountBox,
+                            contentDescription = "Registrar empresa",
+                            tint = Color.White
+                        )
+                    }
                 }
             }
 

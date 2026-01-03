@@ -15,12 +15,14 @@ import com.ejercicio.proyectofinal.navigation.AppNavigation
 import com.ejercicio.proyectofinal.ui.theme.EjercicioAutenticacionTheme
 import com.ejercicio.proyectofinal.viewModel.LoginViewModel
 import com.ejercicio.proyectofinal.viewModel.NotesViewModel
+import com.ejercicio.proyectofinal.viewModel.RestaurantAuthViewModel
 
 class MainActivity : ComponentActivity() {
     private lateinit var navController: NavHostController
     override fun onCreate(savedInstanceState: Bundle?) {
         val loginVM: LoginViewModel by viewModels()
         val notesVM: NotesViewModel by viewModels()
+        val restaurantAuthViewModel: RestaurantAuthViewModel by viewModels()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -30,7 +32,7 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ){
                     navController = rememberNavController()
-                    AppNavigation(navController = navController, loginVM, notesVM)
+                    AppNavigation(navController = navController, loginVM, notesVM, restaurantAuthViewModel)
                 }
             }
         }

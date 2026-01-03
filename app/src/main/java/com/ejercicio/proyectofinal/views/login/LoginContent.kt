@@ -3,23 +3,19 @@ package com.ejercicio.proyectofinal.views.login
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -29,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ejercicio.proyectofinal.components.Alert
 import com.ejercicio.proyectofinal.navigation.AppScreen
-import com.ejercicio.proyectofinal.viewModel.LoginMethod
 import com.ejercicio.proyectofinal.viewModel.LoginViewModel
 
 @Composable
@@ -60,6 +55,31 @@ fun LoginContent(
                 .padding(top = 22.dp, bottom = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    modifier = Modifier.size(40.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color(0xFF21268A)
+                ) {
+                    IconButton(
+                        onClick = {  navController.navigate("restaurant_signup") },
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.AccountBox,
+                            contentDescription = "Registrar empresa",
+                            tint = Color.White
+                        )
+                    }
+                }
+            }
 
             Text(
                 text = "Inicia sesión",
@@ -92,16 +112,13 @@ fun LoginContent(
 
             Spacer(Modifier.height(18.dp))
 
-            val primaryText = if (loginVM.loginMethod == LoginMethod.PHONE) "Siguiente" else "Iniciar sesión"
+
+            val primaryText = "Iniciar sesión"
             Button(
                 onClick = {
-                    if (loginVM.loginMethod == LoginMethod.PHONE) {
-                        loginVM.loginWithPhonePlaceholder()
-                    } else {
                         loginVM.loginWithEmailPassword {
                             navController.navigate(AppScreen.HomeView.route)
                         }
-                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -114,9 +131,11 @@ fun LoginContent(
 
             Spacer(Modifier.height(18.dp))
 
+
             OrDivider(text = "Continuar con")
 
             Spacer(Modifier.height(14.dp))
+
 
             OutlinedButton(
                 onClick = {
@@ -138,7 +157,6 @@ fun LoginContent(
 
             OutlinedButton(
                 onClick = {
-
                     val activity = navController.context as? androidx.activity.ComponentActivity
                     if (activity != null) {
                         loginVM.loginWithGithub(activity) {
@@ -169,7 +187,6 @@ fun LoginContent(
             Spacer(Modifier.height(12.dp))
         }
 
-        // Alertas
         if (loginVM.showAlert) {
             Alert(
                 title = "Alerta",
@@ -180,144 +197,6 @@ fun LoginContent(
         }
     }
 }
-
-@Composable
-private fun SegmentedSelector(
-    left: String,
-    right: String,
-    selectedRight: Boolean,
-    onLeftClick: () -> Unit,
-    onRightClick: () -> Unit
-) {
-    val container = Color(0xFF141822)
-    val selected = Color(0xFF2A2F3A)
-    val unselectedText = Color(0xFFB7BDC9)
-    val selectedText = Color.White
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(44.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = container,
-        border = BorderStroke(1.dp, Color(0xFF1F2430))
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize().padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Segment(
-                text = left,
-                selected = !selectedRight,
-                selectedColor = selected,
-                selectedText = selectedText,
-                unselectedText = unselectedText,
-                onClick = onLeftClick,
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(Modifier.width(6.dp))
-            Segment(
-                text = right,
-                selected = selectedRight,
-                selectedColor = selected,
-                selectedText = selectedText,
-                unselectedText = unselectedText,
-                onClick = onRightClick,
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun Segment(
-    text: String,
-    selected: Boolean,
-    selectedColor: Color,
-    selectedText: Color,
-    unselectedText: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val bg = if (selected) selectedColor else Color.Transparent
-    val fg = if (selected) selectedText else unselectedText
-
-    Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .clip(RoundedCornerShape(20.dp))
-            .background(bg)
-            .clickable(
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            ) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = text, color = fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun PhoneRow(
-    countryCode: String,
-    onCountryClick: () -> Unit,
-    phone: String,
-    onPhoneChange: (String) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Surface(
-            onClick = onCountryClick,
-            modifier = Modifier
-                .height(56.dp)
-                .width(92.dp),
-            shape = RoundedCornerShape(14.dp),
-            color = Color(0xFF0F1219),
-            border = BorderStroke(1.dp, Color(0xFF232838))
-        ) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Call,
-                    contentDescription = null,
-                    tint = Color(0xFFB7BDC9),
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = countryCode,
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp
-                )
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    tint = Color(0xFFB7BDC9),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-
-        Spacer(Modifier.width(10.dp))
-
-
-        DefaultOutlinedField(
-            value = phone,
-            onValueChange = onPhoneChange,
-            placeholder = "Número de teléfono",
-            leadingIcon = null,
-            keyboardType = KeyboardType.Phone,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
 @Composable
 private fun DefaultOutlinedField(
     value: String,
