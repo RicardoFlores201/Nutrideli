@@ -55,12 +55,12 @@ fun LoginContent(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.systemBars)
                 .padding(horizontal = 22.dp)
                 .padding(top = 22.dp, bottom = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            // Título
             Text(
                 text = "Inicia sesión",
                 fontSize = 34.sp,
@@ -71,41 +71,16 @@ fun LoginContent(
                     .padding(top = 8.dp, bottom = 14.dp)
             )
 
-            // Selector Teléfono / Correo (bien alineado)
-            SegmentedSelector(
-                left = "Teléfono",
-                right = "Correo electrónico",
-                selectedRight = (loginVM.loginMethod == LoginMethod.EMAIL),
-                onLeftClick = { loginVM.selectPhone() },
-                onRightClick = { loginVM.selectEmail() }
+            DefaultOutlinedField(
+                value = loginVM.email,
+                onValueChange = loginVM::onEmailChange,
+                placeholder = "Correo electrónico",
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                keyboardType = KeyboardType.Email
             )
-
-            Spacer(Modifier.height(14.dp))
-
-            // FORM según método
-            if (loginVM.loginMethod == LoginMethod.PHONE) {
-                PhoneRow(
-                    countryCode = loginVM.countryCode,
-                    onCountryClick = {
-                        // Aquí luego puedes abrir un Dialog/BottomSheet de países.
-                        // Por ahora solo está "clickeable" y el UI queda perfecto.
-                    },
-                    phone = loginVM.phone,
-                    onPhoneChange = loginVM::onPhoneChange
-                )
-            } else {
-                DefaultOutlinedField(
-                    value = loginVM.email,
-                    onValueChange = loginVM::onEmailChange,
-                    placeholder = "Correo electrónico",
-                    leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
-                    keyboardType = KeyboardType.Email
-                )
-            }
 
             Spacer(Modifier.height(12.dp))
 
-            // Password (se mantiene en ambos, como tu pantalla actual)
             DefaultOutlinedField(
                 value = loginVM.password,
                 onValueChange = loginVM::onPasswordChange,
@@ -117,7 +92,6 @@ fun LoginContent(
 
             Spacer(Modifier.height(18.dp))
 
-            // Botón principal
             val primaryText = if (loginVM.loginMethod == LoginMethod.PHONE) "Siguiente" else "Iniciar sesión"
             Button(
                 onClick = {
@@ -140,12 +114,10 @@ fun LoginContent(
 
             Spacer(Modifier.height(18.dp))
 
-            // Separador "Continuar con"
             OrDivider(text = "Continuar con")
 
             Spacer(Modifier.height(14.dp))
 
-            // Google
             OutlinedButton(
                 onClick = {
                     loginVM.loginWithGoogle(navController.context) {
@@ -164,11 +136,9 @@ fun LoginContent(
 
             Spacer(Modifier.height(12.dp))
 
-            // GitHub (necesita Activity real; en Compose normalmente la obtienes de context)
             OutlinedButton(
                 onClick = {
-                    // IMPORTANTÍSIMO: loginWithGithub requiere ComponentActivity.
-                    // Si tu contexto es una Activity, cásting seguro:
+
                     val activity = navController.context as? androidx.activity.ComponentActivity
                     if (activity != null) {
                         loginVM.loginWithGithub(activity) {
@@ -190,14 +160,12 @@ fun LoginContent(
 
             Spacer(Modifier.height(18.dp))
 
-            // ✅ REGISTRARSE (ya no se va hasta abajo)
             RegisterRow(
                 onRegisterClick = {
                     navController.navigate(AppScreen.Signup.route)
                 }
             )
 
-            // Espacio final (solo para que no quede “pegado” al borde)
             Spacer(Modifier.height(12.dp))
         }
 
@@ -212,8 +180,6 @@ fun LoginContent(
         }
     }
 }
-
-// -------------------- UI Helpers --------------------
 
 @Composable
 private fun SegmentedSelector(
@@ -302,7 +268,7 @@ private fun PhoneRow(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Prefijo (chip) - ya no se ve raro
+
         Surface(
             onClick = onCountryClick,
             modifier = Modifier
@@ -340,7 +306,7 @@ private fun PhoneRow(
 
         Spacer(Modifier.width(10.dp))
 
-        // Número de teléfono
+
         DefaultOutlinedField(
             value = phone,
             onValueChange = onPhoneChange,

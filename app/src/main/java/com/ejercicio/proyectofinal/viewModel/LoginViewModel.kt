@@ -222,15 +222,24 @@ class LoginViewModel : ViewModel() {
         }
     }
 
-    // ============================================================
-    // GITHUB SIGN-IN (Firebase OAuthProvider)
-    // ============================================================
-    fun loginWithGithub(activity: ComponentActivity, onSuccess: () -> Unit) {
-        try {
-            isLoading = true
 
-            val provider = OAuthProvider.newBuilder("github.com")
-            provider.scopes = listOf("user:email")
+
+    fun loginWithGithub(activity: ComponentActivity, onSuccess: () -> Unit) {
+        val provider = OAuthProvider.newBuilder("github.com")
+        provider.scopes = listOf("user:email")
+
+        isLoading = true
+
+        val pendingResultTask = auth.pendingAuthResult
+        if (pendingResultTask != null) {
+            pendingResultTask.addOnSuccessListener {
+                isLoading = false
+                onSuccess()
+            }.addOnFailureListener { e ->
+                isLoading = false
+                openAlert(e.localizedMessage ?: "Error en autenticación pendiente.")
+            }
+        } else {
 
             auth.startActivityForSignInWithProvider(activity, provider.build())
                 .addOnSuccessListener {
@@ -239,12 +248,11 @@ class LoginViewModel : ViewModel() {
                 }
                 .addOnFailureListener { e ->
                     isLoading = false
-                    openAlert(e.localizedMessage ?: "No se pudo iniciar sesión con GitHub.")
+                    // Tip: Si el usuario cancela, no siempre es un error que requiera alerta
+                    if (e.message?.contains("canceled") == false) {
+                        openAlert(e.localizedMessage ?: "Error al conectar con GitHub.")
+                    }
                 }
-
-        } catch (e: Exception) {
-            isLoading = false
-            openAlert(e.localizedMessage ?: "Error al iniciar sesión con GitHub.")
         }
     }
 }
