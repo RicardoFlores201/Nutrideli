@@ -194,21 +194,26 @@ class RestaurantAuthViewModel : ViewModel() {
                     .get()
                     .await()
 
-                if (doc.exists()) {
-                    // Es un restaurante válido
-                    isLoading = false
-                    onSuccess()
-                } else {
-                    // El UID existe en Auth pero NO en Restaurants
-                    // Probablemente sea un usuario cliente
-                    auth.signOut()
-                    isLoading = false
-                    openAlert("Esta cuenta no es un restaurante. Por favor usa la app de clientes.")
+                // Cambiar al hilo principal para actualizar UI
+                launch(Dispatchers.Main) {
+                    if (doc.exists()) {
+                        // Es un restaurante válido
+                        isLoading = false
+                        onSuccess()
+                    } else {
+                        // El UID existe en Auth pero NO en Restaurants
+                        // Probablemente sea un usuario cliente
+                        auth.signOut()
+                        isLoading = false
+                        openAlert("Esta cuenta no es un restaurante. Por favor usa la app de clientes.")
+                    }
                 }
             } catch (e: Exception) {
-                auth.signOut()
-                isLoading = false
-                openAlert(e.localizedMessage ?: "Error al verificar la cuenta.")
+                launch(Dispatchers.Main) {
+                    auth.signOut()
+                    isLoading = false
+                    openAlert(e.localizedMessage ?: "Error al verificar la cuenta.")
+                }
             }
         }
     }

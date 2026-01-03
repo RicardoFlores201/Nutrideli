@@ -21,28 +21,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
-
-enum class LoginMethod { PHONE, EMAIL }
+import kotlinx.coroutines.tasks.await
 
 class LoginViewModel : ViewModel() {
 
     private val auth: FirebaseAuth = Firebase.auth
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 
-    // ===== UI State =====
-    var loginMethod by mutableStateOf(LoginMethod.EMAIL)
-        private set
-
     var email by mutableStateOf("")
         private set
 
     var password by mutableStateOf("")
-        private set
-
-    var phone by mutableStateOf("")
-        private set
-
-    var countryCode by mutableStateOf("+52")
         private set
 
     var isLoading by mutableStateOf(false)
@@ -54,16 +43,9 @@ class LoginViewModel : ViewModel() {
     var alertMessage by mutableStateOf("")
         private set
 
-    // ===== UI intents =====
-    fun selectPhone() { loginMethod = LoginMethod.PHONE }
-    fun selectEmail() { loginMethod = LoginMethod.EMAIL }
-
     fun onEmailChange(v: String) { email = v }
     fun onPasswordChange(v: String) { password = v }
-    fun onPhoneChange(v: String) { phone = v }
-    fun onCountryCodeChange(v: String) { countryCode = v }
 
-    // ===== Alerts =====
     fun closeAlert() { showAlert = false }
 
     fun openAlert(msg: String) {
@@ -71,9 +53,6 @@ class LoginViewModel : ViewModel() {
         showAlert = true
     }
 
-    // ============================================================
-    // LOGIN EMAIL/PASSWORD
-    // ============================================================
     fun loginWithEmailPassword(onSuccess: () -> Unit) {
         if (email.isBlank() || password.isBlank()) {
             openAlert("Por favor completa todos los campos.")
@@ -83,22 +62,18 @@ class LoginViewModel : ViewModel() {
             openAlert("Por favor ingresa un email válido.")
             return
         }
-
         isLoading = true
         auth.signInWithEmailAndPassword(email.trim(), password)
             .addOnCompleteListener { task ->
-                isLoading = false
+
                 if (task.isSuccessful) {
-                    onSuccess()
+                    verifyIsClient(onSuccess)
                 } else {
                     openAlert(task.exception?.localizedMessage ?: "No se pudo iniciar sesión.")
                 }
             }
     }
 
-    // ============================================================
-    // CREATE USER + SAVE USER (Firestore)
-    // ============================================================
     fun createUser(
         email: String,
         password: String,
@@ -134,10 +109,6 @@ class LoginViewModel : ViewModel() {
             }
     }
 
-    /**
-     * Guarda el usuario en Firestore.
-     * Recomendación: usar document(uid) para que no se duplique.
-     */
     private fun savedUser(username: String, onSaved: () -> Unit = {}) {
         val uid = auth.currentUser?.uid
         val userEmail = auth.currentUser?.email  // <-- CORRECTO (antes tenías uid)
@@ -164,21 +135,6 @@ class LoginViewModel : ViewModel() {
         }
     }
 
-    // ============================================================
-    // PHONE (placeholder - luego OTP)
-    // ============================================================
-    fun loginWithPhonePlaceholder() {
-        val fullPhone = "$countryCode$phone"
-        if (phone.isBlank()) {
-            openAlert("Ingresa tu número de teléfono.")
-            return
-        }
-        openAlert("Modo teléfono aún no implementa OTP.\nTeléfono capturado: $fullPhone")
-    }
-
-    // ============================================================
-    // GOOGLE SIGN-IN (Credential Manager + GoogleID) - Moderno
-    // ============================================================
     fun loginWithGoogle(context: Context, onSuccess: () -> Unit) {
         viewModelScope.launch {
             try {
@@ -222,8 +178,6 @@ class LoginViewModel : ViewModel() {
         }
     }
 
-
-
     fun loginWithGithub(activity: ComponentActivity, onSuccess: () -> Unit) {
         val provider = OAuthProvider.newBuilder("github.com")
         provider.scopes = listOf("user:email")
@@ -255,4 +209,42 @@ class LoginViewModel : ViewModel() {
                 }
         }
     }
+
+    private fun verifyIsClient(onSuccess: () -> Unit) {
+        val uid = auth.currentUser?.uid
+
+        if (uid.isNullOrBlank()) {
+            isLoading = false
+            openAlert("Error al obtener el usuario.")
+            return
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val doc = firestore.collection("Users")
+                    .document(uid)
+                    .get()
+                    .await()
+
+                launch(Dispatchers.Main) {
+                    if (doc.exists()) {
+                        // Es un cliente válido
+                        isLoading = false
+                        onSuccess()
+                    } else {
+                        auth.signOut()
+                        isLoading = false
+                        openAlert("Esta cuenta es de restaurante. Por favor usa el acceso de restaurantes.")
+                    }
+                }
+            } catch (e: Exception) {
+                launch(Dispatchers.Main) {
+                    auth.signOut()
+                    isLoading = false
+                    openAlert(e.localizedMessage ?: "Error al verificar la cuenta.")
+                }
+            }
+        }
+    }
+
 }
