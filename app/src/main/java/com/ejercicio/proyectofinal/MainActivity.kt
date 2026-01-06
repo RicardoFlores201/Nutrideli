@@ -13,26 +13,42 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.ejercicio.proyectofinal.navigation.AppNavigation
 import com.ejercicio.proyectofinal.ui.theme.EjercicioAutenticacionTheme
+import com.ejercicio.proyectofinal.viewModel.CartViewModel
+import com.ejercicio.proyectofinal.viewModel.DishViewModel
 import com.ejercicio.proyectofinal.viewModel.LoginViewModel
-import com.ejercicio.proyectofinal.viewModel.NotesViewModel
 import com.ejercicio.proyectofinal.viewModel.RestaurantAuthViewModel
 
 class MainActivity : ComponentActivity() {
     private lateinit var navController: NavHostController
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        val loginVM: LoginViewModel by viewModels()
-        val notesVM: NotesViewModel by viewModels()
-        val restaurantAuthViewModel: RestaurantAuthViewModel by viewModels()
         super.onCreate(savedInstanceState)
+
+        // ViewModels para la aplicación
+        val loginVM: LoginViewModel by viewModels()
+        val restaurantAuthViewModel: RestaurantAuthViewModel by viewModels()
+        val dishVM: DishViewModel by viewModels()
+        val cartVM: CartViewModel by viewModels()
+
+        // TODO: Agregar OrderViewModel cuando lo crees
+        // val orderVM: OrderViewModel by viewModels()
+
         enableEdgeToEdge()
+
         setContent {
             EjercicioAutenticacionTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
-                ){
+                ) {
                     navController = rememberNavController()
-                    AppNavigation(navController = navController, loginVM, notesVM, restaurantAuthViewModel)
+                    AppNavigation(
+                        navController = navController,
+                        loginVM = loginVM,
+                        restaurantVM = restaurantAuthViewModel,
+                        dishVM = dishVM,
+                        cartVM = cartVM
+                    )
                 }
             }
         }

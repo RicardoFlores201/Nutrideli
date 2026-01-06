@@ -69,12 +69,12 @@ fun LoginContent(
                     color = Color(0xFF21268A)
                 ) {
                     IconButton(
-                        onClick = {  navController.navigate("restaurant_login") },
+                        onClick = { navController.navigate(AppScreen.RestaurantLogin.route) },
                         modifier = Modifier.fillMaxSize()
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.AccountBox,
-                            contentDescription = "Registrar empresa",
+                            contentDescription = "Login restaurante",
                             tint = Color.White
                         )
                     }
@@ -112,13 +112,13 @@ fun LoginContent(
 
             Spacer(Modifier.height(18.dp))
 
-
-            val primaryText = "Iniciar sesión"
             Button(
                 onClick = {
-                        loginVM.loginWithEmailPassword {
-                            navController.navigate(AppScreen.HomeView.route)
+                    loginVM.loginWithEmailPassword {
+                        navController.navigate(AppScreen.UserHome.route) {
+                            popUpTo(AppScreen.UserLogin.route) { inclusive = true }
                         }
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -126,21 +126,21 @@ fun LoginContent(
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2F5BFF))
             ) {
-                Text(primaryText, fontWeight = FontWeight.SemiBold)
+                Text("Iniciar sesión", fontWeight = FontWeight.SemiBold)
             }
 
             Spacer(Modifier.height(18.dp))
-
 
             OrDivider(text = "Continuar con")
 
             Spacer(Modifier.height(14.dp))
 
-
             OutlinedButton(
                 onClick = {
                     loginVM.loginWithGoogle(navController.context) {
-                        navController.navigate(AppScreen.HomeView.route)
+                        navController.navigate(AppScreen.UserHome.route) {
+                            popUpTo(AppScreen.UserLogin.route) { inclusive = true }
+                        }
                     }
                 },
                 modifier = Modifier
@@ -160,7 +160,9 @@ fun LoginContent(
                     val activity = navController.context as? androidx.activity.ComponentActivity
                     if (activity != null) {
                         loginVM.loginWithGithub(activity) {
-                            navController.navigate(AppScreen.HomeView.route)
+                            navController.navigate(AppScreen.UserHome.route) {
+                                popUpTo(AppScreen.UserLogin.route) { inclusive = true }
+                            }
                         }
                     } else {
                         loginVM.openAlert("No se pudo obtener la Activity para iniciar sesión con GitHub.")
@@ -180,7 +182,7 @@ fun LoginContent(
 
             RegisterRow(
                 onRegisterClick = {
-                    navController.navigate(AppScreen.Signup.route)
+                    navController.navigate(AppScreen.UserSignup.route)
                 }
             )
 
@@ -197,6 +199,7 @@ fun LoginContent(
         }
     }
 }
+
 @Composable
 private fun DefaultOutlinedField(
     value: String,

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.ejercicio.proyectofinal.components.Alert
+import com.ejercicio.proyectofinal.navigation.AppScreen
 import com.ejercicio.proyectofinal.viewModel.LoginViewModel
 
 @Composable
@@ -83,7 +84,7 @@ fun SignUpScreen(
                     color = Color(0xFF21268A)
                 ) {
                     IconButton(
-                        onClick = {  navController.navigate("restaurant_signup") },
+                        onClick = { navController.navigate(AppScreen.RestaurantSignup.route) },
                         modifier = Modifier.fillMaxSize()
                     ) {
                         Icon(
@@ -169,7 +170,9 @@ fun SignUpScreen(
             Button(
                 onClick = {
                     loginVM.createUser(email, password, username) {
-                        navController.popBackStack()
+                        navController.navigate(AppScreen.UserHome.route) {
+                            popUpTo(AppScreen.UserLogin.route) { inclusive = true }
+                        }
                     }
                 },
                 modifier = Modifier

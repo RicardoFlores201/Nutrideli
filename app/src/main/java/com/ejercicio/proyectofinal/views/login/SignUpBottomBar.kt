@@ -31,7 +31,7 @@ fun LoginBottomBar(navController: NavHostController){
         Spacer(modifier = Modifier.width(7.dp))
         Text(
             modifier = Modifier.clickable{
-                navController.navigate(route = AppScreen.Signup.route)
+                navController.navigate(route = AppScreen.UserSignup.route)
             },
             text = "REGÍSTRATE AQUÍ",
             color = Color.Black,
